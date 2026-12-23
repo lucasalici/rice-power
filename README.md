@@ -1,8 +1,8 @@
 # 🍣 Rice Power — La leggenda del Riso Supremo
 
-**[▶ Gioca ora](https://lukslx.github.io/rice-power/)** — direttamente nel browser, su PC, tablet e telefono. Gioco completo, versione 1.0.
+**[▶ Gioca ora](https://lukslx.github.io/rice-power/)** — direttamente nel browser, su PC, tablet e telefono. Gioco completo, versione 2.0.
 
-Un action-adventure pixel art con visuale dall'alto, nello spirito dei classici 8-bit, con un protagonista insolito: un nigiri al salmone che non ha nessuna intenzione di farsi mangiare.
+Un action-adventure pixel art con visuale dall'alto, nello spirito dei classici a 8 bit e con la grafica di quelli a 16, con un protagonista insolito: un nigiri al salmone che non ha nessuna intenzione di farsi mangiare.
 
 > Ristorante Karaguashi. Ore 20:47. Tavolo 12 aspetta il suo nigiri.
 > Ma questo nigiri si chiama Giri, e stasera scappa.
@@ -44,12 +44,26 @@ Per averlo sulla schermata Home come un'app (a schermo intero e anche offline):
 | Audio on/off | M | — |
 | Schermo intero | F | pulsante in alto (dove supportato) |
 
+**Mira assistita**: tenendo premuto l'attacco, Giri punta da solo il nemico più vicino che ha in vista, anche mentre scappa nella direzione opposta. Con il mouse si continua a mirare a mano; su tablet si può trascinare il dito fuori dal pulsante **ATTACCO** per scegliere la direzione. Si spegne dalla schermata **OPZIONI**.
+
+**Controller**: levetta sinistra o croce per muoversi, **A** attacco, **B** o **RB** schivata, **X** abilità, **Y** o **LB** cambia abilità, **START** pausa, levetta destra per mirare e sparare.
+
+Il progresso si salva da solo nel browser a ogni cambio di zona: dal titolo basta scegliere **CONTINUA**.
+
 Suggerimenti: la pistola non è in mano a Giri all'inizio, va trovata. La schivata rende invulnerabili per un istante: è il modo giusto per passare attraverso una carica. Il Wasabi confonde i nemici (anche i boss, ma per poco). Il Razzo Rimbalzo rispedisce i colpi nemici a chi li ha sparati, con danno doppio. Ogni boss ha un momento di debolezza: quando sbatte, quando è stordito, quando riemerge.
+
+## Novità della versione 2.0
+
+- **Grafica in stile 16 bit**: contorni, luce radente, ombre portate da palazzi e rocce, bordi irregolari fra i terreni, luci di lampioni, lava e finestre, acqua e lava animate. Dalle opzioni si può tornare allo stile classico della 1.1.
+- **Movimento fluido**: personaggi e telecamera si spostano a frazioni di pixel, senza più il tremolio di un pixel durante la camminata.
+- **Comandi**: partenza e frenata morbide, Giri scivola attorno agli spigoli, i comandi premuti un attimo in anticipo non vanno persi, la schivata lascia una scia.
+- **Mira assistita**, **controller**, **salvataggio automatico** e schermata **OPZIONI** (volumi, scosse dello schermo, mira, stile grafico, fluidità).
+- Motore più leggero: fuori schermo non si disegna nulla, le mappe si preparano una alla volta, la risoluzione si adatta al dispositivo.
 
 ## Tecnica
 
 - Un solo file HTML (`index.html`), nessuna libreria, nessuna immagine, nessun file audio.
-- Tutta la grafica è disegnata via Canvas 2D a 384×216 pixel e scalata con pixel netti; il font è una bitmap 5×7 con gli accenti italiani.
+- Tutta la grafica è disegnata via Canvas 2D su una griglia di 384×216 pixel; il canvas reale è un multiplo intero, così il movimento avviene a frazioni di pixel. Contorni e ombreggiature degli sprite sono calcolati dal codice. Il font è una bitmap 5×7 con gli accenti italiani.
 - Musica e effetti sonori sono sintetizzati con la Web Audio API.
 - Le mappe sono griglie di caratteri generate da codice e pre-renderizzate; collisioni rettangolari asse per asse.
 - `manifest.json`, `sw.js` e le icone rendono il gioco installabile e giocabile offline.
