@@ -1,6 +1,6 @@
 # 🍣 Rice Power — La leggenda del Riso Supremo
 
-**[▶ Gioca ora](https://lukslx.github.io/rice-power/)** — direttamente nel browser, su PC, tablet e telefono. Gioco completo, versione 2.0.
+**[▶ Gioca ora](https://lukslx.github.io/rice-power/)** — direttamente nel browser, su PC, tablet e telefono. Gioco completo, versione 2.1.
 
 Un action-adventure pixel art con visuale dall'alto, nello spirito dei classici a 8 bit e con la grafica di quelli a 16, con un protagonista insolito: un nigiri al salmone che non ha nessuna intenzione di farsi mangiare.
 
@@ -51,6 +51,16 @@ Per averlo sulla schermata Home come un'app (a schermo intero e anche offline):
 Il progresso si salva da solo nel browser a ogni cambio di zona: dal titolo basta scegliere **CONTINUA**.
 
 Suggerimenti: la pistola non è in mano a Giri all'inizio, va trovata. La schivata rende invulnerabili per un istante: è il modo giusto per passare attraverso una carica. Il Wasabi confonde i nemici (anche i boss, ma per poco). Il Razzo Rimbalzo rispedisce i colpi nemici a chi li ha sparati, con danno doppio. Ogni boss ha un momento di debolezza: quando sbatte, quando è stordito, quando riemerge.
+
+## Novità della versione 2.1
+
+Ritocchi nati dalle prove su tablet.
+
+- **Bilanciamento**: gli orsi resistono meno, i boss molto di più. La salsa di soia ai livelli alti non moltiplica più il danno: solo la goccia centrale colpisce a piena forza.
+- **Bottino più ricco**: più salsa e più Tonno XL, soprattutto quando Giri è a corto dell'una o dell'altro. Nei duelli Onigiri lancia bottigliette più spesso.
+- **Proporzioni**: nemici, animali e umani sono più grandi di Giri, che resta il piccolo nigiri della storia.
+- **Trasformazione in Supreme Giri**: il mondo si oscura, i tre Chicchi girano attorno a Giri, l'aura dorata cresce tra i fulmini e poi esplode.
+- **Musica**: le note sono programmate con più anticipo, così sui tablet il brano non perde più il tempo.
 
 ## Novità della versione 2.0
 

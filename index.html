@@ -116,6 +116,8 @@
 //  2.0: stile 16-bit generato dal codice (contorni, luce radente, ombre portate, luci e aloni),
 //       scorrimento a frazioni di pixel senza tremolio, mira assistita, schivata con scia,
 //       controller, salvataggio automatico, schermata OPZIONI (con lo stile classico della 1.1)
+//  2.1: orsi meno coriacei, boss più resistenti, salsa meno devastante, bottino più ricco,
+//       nemici e umani più grandi di Giri, trasformazione in SUPREME GIRI, musica più stabile
 //  1.1: colonna sonora rock 16-bit, città del prologo meno affollata, game loop a prova di errore
 //
 //  Un solo file HTML. Niente librerie, niente immagini, niente audio esterno.
@@ -298,6 +300,7 @@ const FXMAX = 4096;
 const FX = {
   on: OPT.style !== 'classico',
   outlCol: null, // colore di contorno forzato (per la goccia di soia)
+  plain: false,  // true: solo riduzione a pixel interi (sprite ingranditi nello stile classico), senza contorno né luce
   n: 0, rx: new Int16Array(FXMAX), ry: new Int16Array(FXMAX), rw: new Int16Array(FXMAX), rh: new Int16Array(FXMAX), rc: new Uint16Array(FXMAX),
   hash: 0, minX: 0, minY: 0, maxX: 0, maxY: 0,
   raw: [], rawN: 0, pts: new Float32Array(1024), ptm: new Uint8Array(512), ptN: 0,
@@ -305,7 +308,7 @@ const FX = {
   runA: new Int16Array(960), runB: new Int16Array(960),
 
   begin() {
-    this.n = 0; this.rawN = 0; this.ptN = 0; this.hash = 0x2f0b3d1;
+    this.n = 0; this.rawN = 0; this.ptN = 0; this.hash = this.plain ? 0x51ab3c7 : 0x2f0b3d1;
     this.minX = 30000; this.minY = 30000; this.maxX = -30000; this.maxY = -30000;
     FXR.reset();
     return FXR;
@@ -342,6 +345,7 @@ const FX = {
       let p = (ry[i] - y0) * gw + (rx[i] - x0);
       for (let k = rh[i]; k > 0; k--, p += gw) g.fill(v, p, p + w);
     }
+    if (!this.plain) {
     // luce radente sui bordi della sagoma; i pixel isolati (scintille) restano puri
     for (let y = 1; y < gh - 1; y++) {
       let p = y * gw + 1;
@@ -364,6 +368,7 @@ const FX = {
         if (!nb && x > 0) { q = g[p - 1]; if (q && q < 0x8000 && (q & 3) !== 3) nb = q; }
         if (nb) g[p] = (nb & 0x7ffc) | 3;
       }
+    }
     }
     // righe -> rettangoli, unendo in verticale le strisce identiche
     const out = this.out; let cnt = 0, A = this.runA, B = this.runB, an = 0;
@@ -432,6 +437,7 @@ const FX = {
   },
 };
 // Il contesto finto: stessa interfaccia del canvas 2D per la parte usata dagli sprite
+const rsym = v => (v < 0 ? -Math.round(-v) : Math.round(v)); // arrotonda le metà lontano dallo zero: sinistra e destra restano uguali
 const FXR = {
   fillStyle: '#000000', globalAlpha: 1, globalCompositeOperation: 'source-over', imageSmoothingEnabled: false,
   a: 1, d: 1, e: 0, f: 0, rot: null, stack: [], sp: 0, p0: 0,
@@ -462,7 +468,7 @@ const FXR = {
   fillRect(x, y, w, h) {
     const fs = this.fillStyle;
     if (!this.rot && this.globalAlpha >= 0.999 && typeof fs === 'string' && fs.charCodeAt(0) === 35 && (fs.length === 7 || fs.length === 4) && this.globalCompositeOperation === 'source-over') {
-      let x0 = Math.round(this.a * x + this.e), x1 = Math.round(this.a * (x + w) + this.e), y0 = Math.round(this.d * y + this.f), y1 = Math.round(this.d * (y + h) + this.f);
+      let x0 = rsym(this.a * x + this.e), x1 = rsym(this.a * (x + w) + this.e), y0 = rsym(this.d * y + this.f), y1 = rsym(this.d * (y + h) + this.f);
       if (x1 < x0) { const t = x0; x0 = x1; x1 = t; }
       if (y1 < y0) { const t = y0; y0 = y1; y1 = t; }
       const i = FX.n;
@@ -758,6 +764,9 @@ const Sound = {
       case 'glass':    this.noise(0.2, 0.2, 3800, 1); this.tone('square', 2400, 1200, 0.15, 0.08); this.tone('sine', 3200, 3000, 0.3, 0.06, 0.05); break;
       case 'bell':     this.tone('sine', 1320, 1300, 0.5, 0.14); this.tone('sine', 2640, 2600, 0.4, 0.06); break;
       case 'chop':     this.noise(0.05, 0.2, 800, 1.2); this.tone('square', 220, 90, 0.08, 0.12); break;
+      case 'charge':   this.tone('sawtooth', 60, 480, 1.9, 0.13); this.tone('sine', 120, 960, 1.9, 0.12); this.noise(1.9, 0.09, 500, 0.4); this.tone('square', 220, 1760, 1.9, 0.04, 0.2); break;
+      case 'zap':      this.tone('square', 2200, 300, 0.08, 0.08); this.noise(0.09, 0.14, 5200, 0.7); break;
+      case 'burst':    this.noise(1.0, 0.4, 260, 0.35); this.tone('sine', 180, 26, 1.0, 0.36); this.tone('sawtooth', 880, 110, 0.5, 0.12); this.noise(0.4, 0.2, 3000, 0.6, 0.05); break;
       case 'supreme':  [440, 554, 659, 880, 1109, 1319, 1760].forEach((f, i) => this.tone('square', f, f, 0.5, 0.1, i * 0.07)); this.tone('triangle', 110, 880, 1.6, 0.16); this.noise(0.6, 0.08, 6000, 0.5, 0.3); break;
       case 'cheer':    [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone('square', f, f, 0.3, 0.1, i * 0.1)); this.tone('triangle', 262, 262, 1.2, 0.1); break;
       case 'slide':    this.noise(0.25, 0.08, 1500, 0.5); break;
@@ -806,6 +815,7 @@ const DRUM_STYLES = {
   dbass:    { k: 'x.x.x.x.x.x.x.x.', s: '....X.......X...', h: '..x...x...x...x.' },
 };
 
+const GTR_ONE = [0], GTR_TWO = [-7, 7];
 const Music = {
   tracks: {
     // Titolo: ballata rock epica, mid-tempo (Mi minore)
@@ -1011,8 +1021,8 @@ const Music = {
     const ac = Sound.ctx, g = ac.createGain(), f = ac.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = mute ? 1100 : 4200; f.Q.value = 0.7;
     f.connect(g); g.connect(this.bus.gtrIn);
-    this.env(g, t, vol, 0.004, dur, mute ? 0.03 : 0.08);
-    for (const m of midis) for (const det of [-7, 7]) {
+    this.env(g, t, mute ? vol * 1.6 : vol, 0.004, dur, mute ? 0.03 : 0.08);
+    for (const m of midis) for (const det of (mute ? GTR_ONE : GTR_TWO)) { // note stoppate: un solo oscillatore, metà lavoro per l'audio
       const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = midiFreq(m); o.detune.value = det;
       o.connect(f); o.start(t); o.stop(t + dur + 0.03);
     }
@@ -1098,12 +1108,19 @@ const Music = {
       if (tr.harm && (pass % 2 === 1 || tr.harm.indexOf(bar) >= 0)) this.lead(this.harmony(ev.midi, tr), t, dur, 0.08);
     }
   },
-  update() {
+  // Le note si programmano con quasi mezzo secondo di anticipo: un singhiozzo del gioco (cambio di
+  // mappa, tablet affaticato) non le fa più suonare in ritardo o tutte insieme. Se il ritardo è più
+  // lungo, i sedicesimi ormai passati si saltano e il brano riprende a tempo.
+  ahead: 0.45,
+  update(extra) {
     if (!this.cur || !Sound.ready) return;
-    const ac = Sound.ctx, tr = this.cur, sd = 60 / tr.bpm / 4;
-    if (this.next < ac.currentTime - 0.3) this.next = ac.currentTime + 0.02;
+    const ac = Sound.ctx;
+    if (ac.state && ac.state !== 'running') return; // audio sospeso: si riparte quando torna
+    const tr = this.cur, sd = 60 / tr.bpm / 4, now = ac.currentTime, horizon = now + this.ahead + (extra || 0);
+    if (!this.next) this.next = now + 0.06;
+    else if (this.next < now + 0.03) { const skip = Math.ceil((now + 0.03 - this.next) / sd); this.next += skip * sd; this.step += skip; }
     let guard = 0;
-    while (this.next < ac.currentTime + 0.2 && guard++ < 16) {
+    while (this.next < horizon && guard++ < 64) {
       // in muto non si creano nodi audio (risparmio CPU), ma il tempo avanza
       if (!Sound.muted) { try { this.ensureBus(); this.playStep(tr, this.step, this.next, sd); } catch (e) { /* un errore audio non deve mai fermare il gioco */ } }
       this.next += sd; this.step++;
@@ -2940,6 +2957,7 @@ const game = {
   enemies: [], projectiles: [], items: [], npcs: [], particles: [], floaters: [], toasts: [], hazards: [], geysers: [], prisoners: [],
   cam: { x: 0, y: 0, shake: 0, lx: 0, ly: 0 },
   ghosts: [], rings: [],             // scie della schivata, anelli d'urto
+  trans: null,                       // trasformazione in SUPREME GIRI in corso
   saveInfo: null, menuSel: 0, newConfirm: 0, optSel: 0, optBack: 'TITLE', pauseSel: 0,
   hitStop: 0, deathTimer: 0, tutT: 0,
   fade: { alpha: 0, dir: 0, cb: null },
@@ -2976,7 +2994,7 @@ function newGame() {
   flags = {};
   game.kills = 0; game.playTime = 0; game.ending = false;
   game.toasts = []; game.floaters = []; game.particles = []; game.projectiles = []; game.hazards = [];
-  game.ghosts = []; game.rings = [];
+  game.ghosts = []; game.rings = []; game.trans = null;
   game.hitStop = 0; game.cam.shake = 0; game.banner = null; game.powerup = null;
 }
 function setObjective(text) { game.objective = { text, t: 4 }; }
@@ -2985,6 +3003,7 @@ function setObjective(text) { game.objective = { text, t: 4 }; }
 function loadMap(name, spawn) {
   const def = MAPS[name];
   game.mapName = name; game.map = def;
+  if (def.music === Music.curName) Music.update(1.4); // la musica resta programmata mentre la mappa si prepara
   if (def.dirty && def.rowsOrig) { def.rows = def.rowsOrig.slice(); def.dirty = false; def.canvas = null; }
   if (!def.canvas) prerenderMap(def); // la mappa si disegna al primo ingresso (durante la dissolvenza)
   for (const k in MAPS) { const m = MAPS[k]; if (m !== def && m.canvas) { m.canvas.width = 1; m.canvas.height = 1; m.canvas = null; } } // libera la memoria delle altre
@@ -2999,7 +3018,7 @@ function loadMap(name, spawn) {
     return { type: n.type, x: tileCX(n.x), y: tileCY(n.y), w: 12, h: 14, anim: 0, dialogue: dlg, talked: !!flags['dlg_' + dlg], throwT: 3, support: !!n.support, supportRazzo: !!n.supportRazzo, razzoT: 6 };
   });
   game.projectiles = []; game.particles = []; game.floaters = []; game.hazards = []; game.banner = null;
-  game.ghosts = []; game.rings = [];
+  game.ghosts = []; game.rings = []; game.trans = null;
   // bocche di geyser: ognuna erutta a intervalli irregolari (e i fornelli della cucina sputano fiamme)
   game.geysers = [];
   for (let ty = 0; ty < def.h; ty++) for (let tx = 0; tx < def.w; tx++) if (def.rows[ty][tx] === 'G') game.geysers.push({ x: tileCX(tx), y: tileCY(ty), t: rnd(1, 6) });
@@ -3257,10 +3276,12 @@ function shootSoy() {
   p.ammo--; p.fireCd = CFG.fireCd; p.recoil = 0.09;
   const f = p.facing, ox = p.x + f.x * 7, oy = p.y - 2 + f.y * 5;
   const shots = p.gunLevel >= 4 ? 3 : p.gunLevel >= 3 ? 2 : 1;
-  const dmg = (p.gunLevel >= 2 ? 2 : 1) + (p.supreme ? 1 : 0);
+  // Danno per colpo: I = 1, II = 2, III = 2+1, Suprema = 2+1+1, Supreme Giri = 3+1+1.
+  // Solo la goccia centrale porta il danno pieno: le laterali allargano il tiro senza triplicarlo.
+  const main = (p.gunLevel >= 2 ? 2 : 1) + (p.supreme ? 1 : 0), mid = shots === 3 ? 1 : 0;
   const base = Math.atan2(f.y, f.x);
   for (let i = 0; i < shots; i++) {
-    const a = base + (i - (shots - 1) / 2) * 0.18;
+    const a = base + (i - (shots - 1) / 2) * 0.18, dmg = i === mid ? main : 1;
     game.projectiles.push({ x: ox, y: oy, vx: Math.cos(a) * CFG.soySpeed, vy: Math.sin(a) * CFG.soySpeed, r: p.supreme ? 3.5 : 2.5, dmg, owner: 'player', kind: 'soy', life: CFG.soyLife * (p.supreme ? 1.2 : 1), grace: 0.08, supreme: p.supreme });
   }
   spawnParticles(ox, oy, { count: 3, colors: ['#6b3b1a', '#3b2314'], speed: 40, life: 0.18, size: 1 });
@@ -3294,11 +3315,108 @@ function activateSupreme() {
   const p = player; if (p.supreme) return;
   p.supreme = true; p.ricePower = 5;
   p.maxHp += 4; p.hp = p.maxHp; p.speed += 10; p.ammo = CFG.maxAmmo; p.invuln = 1.5;
-  game.banner = { text: 'SUPREME GIRI!', t: 3.5 }; game.hitStop = 0.35; game.cam.shake = 5;
+  game.banner = { text: 'SUPREME GIRI!', t: 3.5 }; game.hitStop = 0.1; game.cam.shake = 6;
   Sound.sfx('supreme');
   spawnParticles(p.x, p.y - 6, { count: 60, colors: ['#ffd84a', '#fff2b0', '#ffffff', '#f28b4b'], speed: 120, life: 1.4, size: 2, gravity: -40 });
   toast('I tre Chicchi si risvegliano: Giri è SUPREMO! Riso dorato, 2 cuori in più, salsa più potente.');
 }
+// --- Trasformazione in SUPREME GIRI -------------------------------------------------
+//     Il mondo si ferma e si oscura; i tre Chicchi girano attorno a Giri e si stringono,
+//     l'aura dorata cresce tra fulmini e sassi che si sollevano; poi il lampo, l'onda d'urto,
+//     e Giri resta avvolto dall'aura. Dura circa tre secondi e mezzo.
+const TRANS = { charge: 0.5, burst: 2.3, end: 3.5 };
+function startSupremeTransform() {
+  const p = player; if (p.supreme || game.trans) return;
+  game.trans = { t: 0, zap: 0.3, burst: false, flick: false, flash: 0, bolt: null };
+  p.frozen = true; p.invuln = 9; p.vx = 0; p.vy = 0; p.dashT = 0; p.kbT = 0; p.lock = null; p.moving = false; p.razzoT = 0;
+  p.facing.x = 0; p.facing.y = 1;
+  game.projectiles = game.projectiles.filter(pr => pr.owner === 'player'); // i colpi nemici in volo svaniscono
+  Sound.sfx('charge');
+}
+const transK = tr => clamp((tr.t - TRANS.charge) / (TRANS.burst - TRANS.charge), 0, 1);           // 0..1 durante la carica
+const transLift = tr => (tr.burst ? Math.round(6 * Math.max(0, 1 - (tr.t - TRANS.burst) / 0.9)) : Math.round(transK(tr) * 6 + Math.sin(tr.t * 40) * (0.4 + transK(tr) * 0.8)));
+const transPower = tr => (tr.burst ? 0.7 + 1.5 * Math.max(0, 1 - (tr.t - TRANS.burst) / 1.0) : tr.t < TRANS.charge ? 0 : 0.25 + 1.5 * transK(tr));
+function updateTransform(dt) {
+  const tr = game.trans, p = player; tr.t += dt; const t = tr.t;
+  p.anim += dt; p.invuln = 2;
+  tr.flash = Math.max(0, tr.flash - dt * 2.4);
+  if (tr.bolt) { tr.bolt.t -= dt; if (tr.bolt.t <= 0) tr.bolt = null; }
+  if (t < TRANS.burst) {
+    const k = transK(tr);
+    game.cam.shake = Math.max(game.cam.shake, 0.6 + k * 3.2);
+    tr.flick = t > TRANS.charge && Math.sin(t * t * 16) > 0.3 - k * 0.9; // il riso diventa dorato a intermittenza, sempre più spesso
+    if (Math.random() < dt * (18 + k * 80)) { // scie d'energia che salgono
+      const a = rnd(0, 6.28), r = rnd(3, 14 + k * 8);
+      spawnParticles(p.x + Math.cos(a) * r, p.y + 5 + Math.sin(a) * r * 0.4, { count: 1, colors: ['#ffd84a', '#fff2b0', '#ffffff'], speed: 5, life: 0.5, size: Math.random() < 0.3 ? 2 : 1, gravity: -260 - k * 240 });
+    }
+    if (t > TRANS.charge && Math.random() < dt * (5 + k * 16)) { // sassolini che si staccano da terra
+      const a = rnd(0, 6.28), r = rnd(20, 62);
+      spawnParticles(p.x + Math.cos(a) * r, p.y + 6 + Math.sin(a) * r * 0.6, { count: 1, colors: ['#8a8a96', '#b0a890', '#5a5a6a'], speed: 4, life: 1.0, size: 2, gravity: -36 - k * 70 });
+    }
+    tr.zap -= dt;
+    if (t > TRANS.charge && tr.zap <= 0) { // fulmini attorno a Giri
+      tr.zap = rnd(0.3, 0.44) - k * 0.22;
+      const a = rnd(0, 6.28), r = rnd(20, 44);
+      tr.bolt = { x: p.x + Math.cos(a) * r, y: p.y + 4 + Math.sin(a) * r * 0.55, t: 0.1, seed: Math.random() * 999 };
+      tr.flash = Math.max(tr.flash, 0.16); Sound.sfx('zap');
+    }
+  } else if (!tr.burst) {
+    tr.burst = true; tr.flick = false; tr.flash = 1.15;
+    activateSupreme(); // qui Giri diventa davvero SUPREMO
+    for (let i = 0; i < 3; i++) addRing(p.x, p.y - 4, 50 + i * 45, i === 1 ? '#ffffff' : '#ffd84a');
+    for (const e of game.enemies) { // l'onda d'urto respinge chi è vicino
+      if (e.dead || e.dying || e.def.stationary) continue;
+      const dx = e.x - p.x, dy = e.y - p.y, l = Math.hypot(dx, dy) || 1;
+      if (l < 150) { const f = e.boss ? 70 : 230; e.kbx = dx / l * f; e.kby = dy / l * f; e.kbT = 0.25; }
+    }
+    Sound.sfx('burst');
+  }
+  if (t >= TRANS.end) { game.trans = null; p.frozen = false; p.invuln = 1.5; }
+}
+// Aura del Riso Supremo: lingue di luce dorata che guizzano dietro a Giri (si sommano al colore di fondo)
+function drawAura(c, x, y, pw, t) {
+  c.globalCompositeOperation = 'lighter';
+  for (let i = -4; i <= 4; i++) {
+    const ph = t * 13 + i * 2.3, hgt = Math.round((13 + 6 * Math.sin(ph) + 4 * Math.sin(ph * 1.7 + 1)) * pw * (1 - Math.abs(i) * 0.08));
+    if (hgt <= 0) continue;
+    const bx = Math.round(x) + i * 3 - 1, by = Math.round(y) + 1;
+    c.globalAlpha = 0.3; c.fillStyle = '#ff9a1a'; c.fillRect(bx - 1, by - hgt - 3, 5, hgt + 3);
+    c.globalAlpha = 0.5; c.fillStyle = '#ffd84a'; c.fillRect(bx, by - hgt, 3, hgt);
+    c.globalAlpha = 0.55; c.fillStyle = '#fff6c8'; c.fillRect(bx + 1, by - Math.round(hgt * 0.55), 1, Math.round(hgt * 0.55));
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+}
+// Saetta a zig-zag tra due punti
+function drawBolt(c, x0, y0, x1, y1, seed) {
+  let px = x0, py = y0; const n = 7;
+  for (let i = 1; i <= n; i++) {
+    const k = i / n, nx = x0 + (x1 - x0) * k + (i < n ? (hash2(seed + i * 7.3, 3.1) - 0.5) * 18 : 0), ny = y0 + (y1 - y0) * k;
+    const st = Math.max(1, Math.round(Math.max(Math.abs(nx - px), Math.abs(ny - py))));
+    for (let j = 0; j <= st; j++) {
+      const qx = Math.round(px + (nx - px) * j / st), qy = Math.round(py + (ny - py) * j / st);
+      c.fillStyle = '#ffe680'; c.fillRect(qx - 1, qy, 3, 1); c.fillStyle = '#ffffff'; c.fillRect(qx, qy, 1, 1);
+    }
+    px = nx; py = ny;
+  }
+}
+// Disegno della trasformazione, sopra il mondo: buio, Chicchi in orbita, saette, e Giri ridisegnato in piena luce
+function drawTransform(c, oxi, oyi) {
+  const tr = game.trans, p = player, t = tr.t, k = transK(tr);
+  const dark = t < TRANS.charge ? t / TRANS.charge : tr.burst ? Math.max(0, 1 - (t - TRANS.burst) / 0.9) : 1;
+  c.globalAlpha = 0.66 * dark; c.fillStyle = '#060414'; c.fillRect(-1, -1, VW + 3, VH + 3); c.globalAlpha = 1;
+  const x = snapRS(p.x) - oxi, y = snapRS(p.y + p.h / 2) - oyi;
+  if (!tr.burst) {
+    glow(c, x, y - 6, 26, '#ffd84a', 0.25 + k * 0.6);
+    if (t > 0.15) for (let i = 0; i < 3; i++) { // i tre Chicchi Supremi: girano sempre più veloci e si stringono su Giri
+      const a = t * (3 + k * 9) + i * 2.094, r = 30 - k * 22, gx = Math.round(x + Math.cos(a) * r), gy = Math.round(y - 7 + Math.sin(a) * r * 0.45);
+      glow(c, gx, gy, 7, '#ffd84a', 0.8);
+      c.fillStyle = '#b8860b'; c.fillRect(gx - 2, gy - 3, 4, 6); c.fillStyle = '#ffd84a'; c.fillRect(gx - 1, gy - 3, 2, 6); c.fillRect(gx - 2, gy - 2, 4, 4); c.fillStyle = '#fff8d0'; c.fillRect(gx - 1, gy - 2, 1, 2);
+    }
+  }
+  if (tr.bolt) { const b = tr.bolt, bx = b.x - oxi, by = b.y - oyi; drawBolt(c, bx + (hash2(b.seed, 9.7) - 0.5) * 40, by - 80, bx, by, b.seed); glow(c, bx, by, 12, '#fff2b0', 0.9); }
+  drawEntity(c, 4, p, oxi, oyi);
+}
+
 // Razzo Rimbalzo: per un attimo una barriera davanti a Giri rispedisce i colpi nemici al mittente
 function useRazzo() {
   const p = player;
@@ -3314,10 +3432,10 @@ function reflectProjectile(pr) {
   for (const e of game.enemies) { if (!targetable(e)) continue; const d = dist(pr.x, pr.y, e.x, e.y - (e.alt || 0)); if (d < bd) { bd = d; best = e; } }
   if (best) { const dx = best.x - pr.x, dy = best.y - (best.alt || 0) - pr.y, l = Math.hypot(dx, dy) || 1; pr.vx = dx / l * sp; pr.vy = dy / l * sp; }
   else { pr.vx = -pr.vx * 1.25; pr.vy = -pr.vy * 1.25; }
-  pr.owner = 'player'; pr.reflected = true; pr.life = 1.6; pr.dmg = pr.kind === 'plasma' ? 3 : 2;
+  pr.owner = 'player'; pr.reflected = true; pr.life = 1.6; pr.dmg = pr.kind === 'plasma' ? 9 : 5;
   spawnParticles(pr.x, pr.y, { count: 8, colors: ['#8fd3ff', '#ffffff'], speed: 60, life: 0.3, size: 1 });
   Sound.sfx('reflect'); game.hitStop = Math.max(game.hitStop, 0.03);
-  if (!flags.reflectToast) { flags.reflectToast = true; toast('Rimbalzato! I colpi riflessi fanno il doppio del danno.'); }
+  if (!flags.reflectToast) { flags.reflectToast = true; toast('Rimbalzato! I colpi riflessi fanno molto più male della salsa.'); }
 }
 function damagePlayer(dmg, sx, sy) {
   const p = player;
@@ -3345,43 +3463,43 @@ function damagePlayer(dmg, sx, sy) {
 // ---------------------------------------------------------------------------
 const ENEMY_TYPES = {
   // --- Prologo: la città ---
-  cittadino: { name: 'Cittadino Affamato', hp: 3, speed: 48, dmg: 1, w: 9, h: 11, behavior: 'chaser', colors: ['#f1c27d', '#4a6fa5', '#ffffff'] },
-  cameriere: { name: 'Cameriere', hp: 4, speed: 42, dmg: 2, w: 9, h: 11, behavior: 'charger', chargeSpeed: 175, colors: ['#ffffff', '#222222', '#d62828'] },
-  gatto:     { name: 'Gatto Randagio', hp: 2, speed: 58, dmg: 1, w: 9, h: 6, behavior: 'pouncer', colors: ['#9a9aa6', '#e08a3a', '#5ef05e'] },
-  cliente:   { name: 'Cliente Affamato', hp: 3, speed: 38, dmg: 1, w: 10, h: 11, behavior: 'shooter', range: 95, fireCd: 1.9, projSpeed: 115, colors: ['#f1c27d', '#9b59b6', '#ffffff'] },
-  piccione:  { name: 'Piccione', hp: 1, speed: 52, dmg: 1, w: 8, h: 5, behavior: 'flyer', colors: ['#8a8a96', '#4a9a5a', '#ff9933'] },
+  cittadino: { name: 'Cittadino Affamato', scale: 1.5, hp: 3, speed: 48, dmg: 1, w: 9, h: 11, behavior: 'chaser', colors: ['#f1c27d', '#4a6fa5', '#ffffff'] },
+  cameriere: { name: 'Cameriere', scale: 1.5, hp: 4, speed: 42, dmg: 2, w: 9, h: 11, behavior: 'charger', chargeSpeed: 175, colors: ['#ffffff', '#222222', '#d62828'] },
+  gatto:     { name: 'Gatto Randagio', scale: 1.5, hp: 2, speed: 58, dmg: 1, w: 9, h: 6, behavior: 'pouncer', colors: ['#9a9aa6', '#e08a3a', '#5ef05e'] },
+  cliente:   { name: 'Cliente Affamato', scale: 1.5, hp: 3, speed: 38, dmg: 1, w: 10, h: 11, behavior: 'shooter', range: 95, fireCd: 1.9, projSpeed: 115, colors: ['#f1c27d', '#9b59b6', '#ffffff'] },
+  piccione:  { name: 'Piccione', scale: 1.5, hp: 1, speed: 52, dmg: 1, w: 8, h: 5, behavior: 'flyer', colors: ['#8a8a96', '#4a9a5a', '#ff9933'] },
   // --- Mondo 1: la risaia ---
-  contadino: { name: 'Contadino Affamato', hp: 4, speed: 46, dmg: 1, w: 9, h: 11, behavior: 'chaser', colors: ['#f1c27d', '#2d5a2d', '#e9d8a6'] },
-  cervo:     { name: 'Cervo', hp: 4, speed: 58, dmg: 2, w: 12, h: 9, behavior: 'charger', chargeSpeed: 215, chargeRange: 140, windup: 0.45, chargeDur: 0.75, chargeCd: 1.6, wanderMul: 0.7, dust: ['#8b6d3a', '#c9b24a'], colors: ['#8b5a2b', '#d9b382', '#f6f2e6'] },
-  lupo:      { name: 'Lupo', hp: 3, speed: 96, dmg: 1, w: 11, h: 7, behavior: 'flanker', colors: ['#6e6e7a', '#9a9aa6', '#ffd84a'] },
-  orso:      { name: 'Orso Affamato', hp: 12, speed: 36, dmg: 2, w: 14, h: 12, behavior: 'bruiser', swipeDmg: 3, drops: 'bear', colors: ['#5a3a1e', '#8b5a2b', '#f6f2e6'] },
-  orso_boss: { name: 'Il Grande Orso della Risaia', hp: 48, speed: 42, dmg: 2, w: 26, h: 20, behavior: 'boss', boss: true, drops: 'none', colors: ['#4a2e14', '#8b5a2b', '#f6f2e6', '#ffd84a'] },
+  contadino: { name: 'Contadino Affamato', scale: 1.5, hp: 4, speed: 46, dmg: 1, w: 9, h: 11, behavior: 'chaser', colors: ['#f1c27d', '#2d5a2d', '#e9d8a6'] },
+  cervo:     { name: 'Cervo', scale: 1.5, hp: 4, speed: 58, dmg: 2, w: 12, h: 9, behavior: 'charger', chargeSpeed: 215, chargeRange: 140, windup: 0.45, chargeDur: 0.75, chargeCd: 1.6, wanderMul: 0.7, dust: ['#8b6d3a', '#c9b24a'], colors: ['#8b5a2b', '#d9b382', '#f6f2e6'] },
+  lupo:      { name: 'Lupo', scale: 1.5, hp: 3, speed: 96, dmg: 1, w: 11, h: 7, behavior: 'flanker', colors: ['#6e6e7a', '#9a9aa6', '#ffd84a'] },
+  orso:      { name: 'Orso Affamato', scale: 1.5, hp: 7, speed: 36, dmg: 2, w: 14, h: 12, behavior: 'bruiser', swipeDmg: 3, drops: 'bear', colors: ['#5a3a1e', '#8b5a2b', '#f6f2e6'] },
+  orso_boss: { name: 'Il Grande Orso della Risaia', scale: 1.25, hp: 80, speed: 42, dmg: 2, w: 26, h: 20, behavior: 'boss', boss: true, drops: 'none', colors: ['#4a2e14', '#8b5a2b', '#f6f2e6', '#ffd84a'] },
   // --- Mondo 2: l'isola del vulcano ---
-  calamaro:  { name: 'Calamaro di Fuoco', hp: 5, speed: 34, dmg: 1, w: 10, h: 9, behavior: 'shooter', range: 105, fireCd: 1.8, projSpeed: 125, proj: 'fire', colors: ['#f06a2b', '#ffd84a', '#c0392b'] },
-  serpente:  { name: 'Serpente Velenoso', hp: 4, speed: 60, dmg: 1, w: 10, h: 6, behavior: 'slitherer', colors: ['#5aa02c', '#9b59b6', '#ffd84a'] },
-  pollo:     { name: 'Pollo Mitragliere', hp: 6, speed: 44, dmg: 1, w: 9, h: 9, behavior: 'gunner', range: 120, fireCd: 2.4, projSpeed: 185, proj: 'bullet', colors: ['#ffffff', '#e8303f', '#ffb347'] },
-  tako:      { name: 'Tako Inferno', hp: 60, speed: 0, dmg: 2, w: 30, h: 26, behavior: 'tako', boss: true, stationary: true, drops: 'none', colors: ['#d9442b', '#ff7a1a', '#ffd84a', '#9a2a1a'] },
+  calamaro:  { name: 'Calamaro di Fuoco', scale: 1.5, hp: 5, speed: 34, dmg: 1, w: 10, h: 9, behavior: 'shooter', range: 105, fireCd: 1.8, projSpeed: 125, proj: 'fire', colors: ['#f06a2b', '#ffd84a', '#c0392b'] },
+  serpente:  { name: 'Serpente Velenoso', scale: 1.5, hp: 4, speed: 60, dmg: 1, w: 10, h: 6, behavior: 'slitherer', colors: ['#5aa02c', '#9b59b6', '#ffd84a'] },
+  pollo:     { name: 'Pollo Mitragliere', scale: 1.5, hp: 6, speed: 44, dmg: 1, w: 9, h: 9, behavior: 'gunner', range: 120, fireCd: 2.4, projSpeed: 185, proj: 'bullet', colors: ['#ffffff', '#e8303f', '#ffb347'] },
+  tako:      { name: 'Tako Inferno', hp: 140, speed: 0, dmg: 2, w: 30, h: 26, behavior: 'tako', boss: true, stationary: true, drops: 'none', colors: ['#d9442b', '#ff7a1a', '#ffd84a', '#9a2a1a'] },
   // --- Mondo 3: la città invasa ---
-  scout:      { name: 'Alieno Scout', hp: 4, speed: 84, dmg: 1, w: 8, h: 9, behavior: 'scout', colors: ['#5fd35f', '#2e8b2e', '#111111'] },
-  laser:      { name: 'Alieno Laser', hp: 6, speed: 40, dmg: 1, w: 9, h: 12, behavior: 'shooter', range: 120, fireCd: 1.7, projSpeed: 210, proj: 'laser', charge: 0.35, drops: 'laser', colors: ['#5fd35f', '#6a2c8a', '#ff4fd8'] },
-  pesante:    { name: 'Alieno Pesante', hp: 18, speed: 28, dmg: 2, w: 13, h: 13, behavior: 'bruiser', swipeDmg: 2, stomp: true, colors: ['#3f8f3f', '#6a2c8a', '#9b9bad'] },
-  drone:      { name: 'Drone', hp: 4, speed: 70, dmg: 1, w: 10, h: 5, behavior: 'drone', range: 140, fireCd: 1.9, projSpeed: 190, proj: 'laser', flying: true, colors: ['#9b9bad', '#ff4040', '#5a5a6a'] },
-  hunter:     { name: 'Alieno Sushi Hunter', hp: 12, speed: 66, dmg: 2, w: 10, h: 14, behavior: 'hunter', drops: 'bear', colors: ['#2e8b2e', '#1a4a1a', '#ff4040'] },
+  scout:      { name: 'Alieno Scout', scale: 1.5, hp: 4, speed: 84, dmg: 1, w: 8, h: 9, behavior: 'scout', colors: ['#5fd35f', '#2e8b2e', '#111111'] },
+  laser:      { name: 'Alieno Laser', scale: 1.5, hp: 6, speed: 40, dmg: 1, w: 9, h: 12, behavior: 'shooter', range: 120, fireCd: 1.7, projSpeed: 210, proj: 'laser', charge: 0.35, drops: 'laser', colors: ['#5fd35f', '#6a2c8a', '#ff4fd8'] },
+  pesante:    { name: 'Alieno Pesante', scale: 1.5, hp: 15, speed: 28, dmg: 2, w: 13, h: 13, behavior: 'bruiser', swipeDmg: 2, stomp: true, colors: ['#3f8f3f', '#6a2c8a', '#9b9bad'] },
+  drone:      { name: 'Drone', scale: 1.5, hp: 4, speed: 70, dmg: 1, w: 10, h: 5, behavior: 'drone', range: 140, fireCd: 1.9, projSpeed: 190, proj: 'laser', flying: true, colors: ['#9b9bad', '#ff4040', '#5a5a6a'] },
+  hunter:     { name: 'Alieno Sushi Hunter', scale: 1.5, hp: 12, speed: 66, dmg: 2, w: 10, h: 14, behavior: 'hunter', drops: 'bear', colors: ['#2e8b2e', '#1a4a1a', '#ff4040'] },
   generatore: { name: 'Generatore Alieno', hp: 10, speed: 0, dmg: 0, w: 14, h: 14, behavior: 'static', stationary: true, drops: 'none', colors: ['#9b9bad', '#3fbf3f', '#5a5a6a'] },
-  gnamzor:    { name: 'Imperatore Gnam-Zor', hp: 70, speed: 46, dmg: 2, w: 30, h: 16, behavior: 'gnamzor', boss: true, flying: true, drops: 'none', colors: ['#b0b0c0', '#3fbf3f', '#ff4fd8', '#ffd84a'] },
+  gnamzor:    { name: 'Imperatore Gnam-Zor', hp: 210, speed: 46, dmg: 2, w: 30, h: 16, behavior: 'gnamzor', boss: true, flying: true, drops: 'none', colors: ['#b0b0c0', '#3fbf3f', '#ff4fd8', '#ffd84a'] },
   // --- Finale: il ristorante Karaguashi ---
-  cuoco:      { name: 'Cuoco', hp: 7, speed: 40, dmg: 1, w: 9, h: 12, behavior: 'shooter', range: 110, fireCd: 1.5, projSpeed: 200, proj: 'knife', charge: 0.3, colors: ['#ffffff', '#f1c27d', '#9b9bad'] },
-  sguattero:  { name: 'Sguattero', hp: 6, speed: 62, dmg: 1, w: 9, h: 11, behavior: 'chaser', colors: ['#f1c27d', '#4a6fa5', '#dddddd'] },
-  topo:       { name: 'Topo del Magazzino', hp: 3, speed: 70, dmg: 1, w: 8, h: 5, behavior: 'pouncer', colors: ['#8a8a96', '#f2b8c6', '#111111'] },
-  merluzzo:   { name: 'Merluzzo Congelato', hp: 6, speed: 30, dmg: 2, w: 12, h: 7, behavior: 'charger', chargeSpeed: 230, chargeRange: 150, windup: 0.4, chargeDur: 1.1, chargeCd: 1.4, wanderMul: 0.3, dust: ['#d8f2fc', '#ffffff'], colors: ['#6fa8c8', '#9ad4ea', '#ffffff'] },
-  chef:       { name: 'Chef Karaguashi', hp: 120, speed: 50, dmg: 2, w: 16, h: 24, behavior: 'chef', boss: true, drops: 'none', colors: ['#ffffff', '#f1c27d', '#222222', '#ffd84a'] },
+  cuoco:      { name: 'Cuoco', scale: 1.5, hp: 7, speed: 40, dmg: 1, w: 9, h: 12, behavior: 'shooter', range: 110, fireCd: 1.5, projSpeed: 200, proj: 'knife', charge: 0.3, colors: ['#ffffff', '#f1c27d', '#9b9bad'] },
+  sguattero:  { name: 'Sguattero', scale: 1.5, hp: 6, speed: 62, dmg: 1, w: 9, h: 11, behavior: 'chaser', colors: ['#f1c27d', '#4a6fa5', '#dddddd'] },
+  topo:       { name: 'Topo del Magazzino', scale: 1.5, hp: 3, speed: 70, dmg: 1, w: 8, h: 5, behavior: 'pouncer', colors: ['#8a8a96', '#f2b8c6', '#111111'] },
+  merluzzo:   { name: 'Merluzzo Congelato', scale: 1.5, hp: 6, speed: 30, dmg: 2, w: 12, h: 7, behavior: 'charger', chargeSpeed: 230, chargeRange: 150, windup: 0.4, chargeDur: 1.1, chargeCd: 1.4, wanderMul: 0.3, dust: ['#d8f2fc', '#ffffff'], colors: ['#6fa8c8', '#9ad4ea', '#ffffff'] },
+  chef:       { name: 'Chef Karaguashi', hp: 440, speed: 50, dmg: 2, w: 16, h: 24, behavior: 'chef', boss: true, drops: 'none', colors: ['#ffffff', '#f1c27d', '#222222', '#ffd84a'] },
 };
 // Chi vola ignora le collisioni, non si urta e proietta l'ombra a terra
 function isFlying(e) { return e.def.behavior === 'flyer' || !!e.def.flying; }
 function makeEnemy(type, x, y) {
   const def = ENEMY_TYPES[type];
   return {
-    type, def, x, y, homeX: x, homeY: y, w: def.w, h: def.h, hp: def.hp, maxHp: def.hp, speed: def.speed, dmg: def.dmg,
+    type, def, x, y, homeX: x, homeY: y, w: def.w, h: def.h, sc: def.scale || 1, hp: def.hp, maxHp: def.hp, speed: def.speed, dmg: def.dmg,
     state: def.boss ? 'sleep' : 'idle', stateT: rnd(0.5, 1.5), dirx: 0, diry: 0, anim: rnd(0, 10), flash: 0,
     kbx: 0, kby: 0, kbT: 0, confused: 0, confT: 0, fireCd: rnd(1, 2), cd: 0, throwT: 0,
     active: false, dead: false, facing: 1, moving: false, hover: rnd(0, 6.28), alt: def.behavior === 'flyer' ? 10 : def.behavior === 'drone' ? 14 : def.behavior === 'gnamzor' ? 24 : 0,
@@ -3399,7 +3517,9 @@ function makeEnemy(type, x, y) {
 function targetable(e) { return !e.dead && !e.dying && !e.hidden; }
 // Riquadro colpibile (i volatili sono sollevati da terra)
 const HB = { x: 0, y: 0, w: 0, h: 0 }; // riusato: va letto subito, non conservato
-function hitBox(e) { HB.x = e.x; HB.y = e.y - (e.alt || 0); HB.w = e.w; HB.h = e.h; return HB; }
+// Segue la scala di disegno: lo sprite cresce dai piedi verso l'alto, il riquadro con lui.
+// (Le collisioni con i muri usano ancora e.w ed e.h: i passaggi stretti restano percorribili.)
+function hitBox(e) { const k = e.sc || 1; HB.x = e.x; HB.w = e.w * k; HB.h = e.h * k; HB.y = e.y - (e.alt || 0) * k - e.h * (k - 1) / 2; return HB; }
 function moveEnemy(e, dx, dy) {
   if (isFlying(e)) { e.x += dx; e.y += dy; e.hitWall = false; return; }
   moveWithCollision(e, dx, dy);
@@ -3588,7 +3708,8 @@ function contactCheck(e) {
   if (e.def.behavior === 'flyer' && e.state !== 'dive') return;
   if (e.def.behavior === 'drone' || e.def.behavior === 'static') return;
   if (e.boss && (e.state === 'sleep' || e.alt > 0 || e.hidden)) return; // il boss dorme, è in aria o è immerso
-  if (rectsOverlap(e, player)) damagePlayer(contactDmg(e), e.x, e.y);
+  const hb = hitBox(e); hb.y += (e.alt || 0) * (e.sc || 1); // per il contatto conta la posizione a terra
+  if (rectsOverlap(hb, player)) damagePlayer(contactDmg(e), e.x, e.y);
 }
 function updateEnemy(e, dt) {
   e.anim += dt; e.flash = Math.max(0, e.flash - dt); e.recoilT = Math.max(0, e.recoilT - dt);
@@ -3644,7 +3765,8 @@ function separateEnemies() {
     for (let j = i + 1; j < list.length; j++) {
       const b = list[j]; if (b.dead || b.boss || isFlying(b) || b.def.stationary) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-      if (d < 10 && d > 0.001) { const push = (10 - d) / 2, ux = dx / d, uy = dy / d; moveEnemy(a, -ux * push, -uy * push); moveEnemy(b, ux * push, uy * push); }
+      const md = 5 * (a.sc + b.sc);
+      if (d < md && d > 0.001) { const push = (md - d) / 2, ux = dx / d, uy = dy / d; moveEnemy(a, -ux * push, -uy * push); moveEnemy(b, ux * push, uy * push); }
     }
   }
 }
@@ -3734,7 +3856,7 @@ function damageEnemy(e, dmg, dx, dy) {
   e.hp -= dmg; e.flash = 0.1; e.active = true;
   const l = Math.hypot(dx, dy) || 1, kb = e.def.stationary ? 0 : e.boss ? 12 : e.def.behavior === 'bruiser' ? 50 : 110;
   e.kbx = dx / l * kb; e.kby = dy / l * kb; e.kbT = 0.15;
-  addFloater(e.x, e.y - e.h / 2 - 6, String(dmg), '#fff176');
+  addFloater(e.x, e.y - e.h * (e.sc || 1) / 2 - 8, String(dmg), '#fff176');
   spawnParticles(e.x, e.y - e.h / 2, { count: 5, colors: ['#ffffff', '#ffe066'], speed: 60, life: 0.3, size: 1 });
   Sound.sfx('hit');
   if (e.hp <= 0) killEnemy(e); else game.hitStop = Math.max(game.hitStop, e.boss ? 0.015 : 0.03);
@@ -3749,11 +3871,19 @@ function killEnemy(e, silent) {
   spawnParticles(e.x, e.y - e.h / 2, { count: 6, colors: ['#ffffff', '#eeeeee'], speed: 30, life: 0.4, size: 3 });
   Sound.sfx('kill');
   if (silent) return;
-  const r = Math.random();
-  if (e.def.drops === 'bear') { spawnItem('ginger', e.x, e.y); if (r < 0.2) spawnItem('tuna', e.x + 10, e.y); else if (r < 0.7) spawnItem('soy', e.x + 10, e.y); }
-  else if (e.def.drops === 'laser') { if (r < 0.3) spawnItem('razzo', e.x, e.y); else if (r < 0.55) spawnItem('soy', e.x, e.y); }
-  else if (e.type === 'cuoco') { if (r < 0.35) spawnItem('soy', e.x, e.y); else if (r < 0.5) spawnItem('ginger', e.x, e.y); else if (r < 0.6) spawnItem('razzo', e.x, e.y); }
-  else if (e.def.drops !== 'none') { const ps = e.type === 'pollo' ? 0.45 : 0.22; if (r < ps) spawnItem('soy', e.x, e.y); else if (r < ps + 0.1) spawnItem('ginger', e.x, e.y); }
+  const dr = e.def.drops;
+  if (dr === 'none') return;
+  const r = Math.random(), lowAmmo = player.hasGun && player.ammo <= 12, lowHp = player.hp <= player.maxHp * 0.45;
+  if (dr === 'bear') { spawnItem('ginger', e.x, e.y); spawnItem(r < 0.4 || lowHp ? 'tuna' : 'soy', e.x + 10, e.y); return; } // orsi e cacciatori: bottino doppio
+  let soy = !player.hasGun ? 0 : e.type === 'pollo' ? 0.55 : 0.34, heal = 0.14, tuna = 0.06;
+  const razzo = dr === 'laser' ? 0.3 : e.type === 'cuoco' ? 0.1 : 0;
+  if (lowAmmo) soy += 0.25;
+  if (lowHp) { heal += 0.12; tuna += 0.09; }
+  let acc = razzo;
+  if (r < acc) { spawnItem('razzo', e.x, e.y); return; }
+  if (r < (acc += tuna)) { spawnItem('tuna', e.x, e.y); return; }
+  if (r < (acc += heal)) { spawnItem('ginger', e.x, e.y); return; }
+  if (r < (acc += soy)) spawnItem('soy', e.x, e.y);
 }
 function confuseEnemy(e) {
   if (e.boss && e.state === 'sleep') return; // il colpo lo sveglia, ma un orso che dorme non si confonde
@@ -4095,7 +4225,7 @@ function chefRoar(e, phase) {
   spawnParticles(e.x, e.y - 24, { count: 16, colors: ['#ffffff', '#c0c0d0', '#ffd84a'], speed: 70, life: 0.5, size: 2 });
   addFloater(e.x, e.y - 50, phase === 3 ? 'TORNA NEL PIATTO!!' : phase === 2 ? 'ORDINAZIONE!' : 'IN CUCINA!', '#ff6b6b');
   if (phase === 2) toast('Piatti e salsa bollente: i piatti rimbalzano sui muri!');
-  if (phase === 3) { toast('Lo Chef usa il frammento del Riso Supremo!'); activateSupreme(); }
+  if (phase === 3) { toast('Lo Chef usa il frammento del Riso Supremo!'); startSupremeTransform(); }
 }
 function aiChef(e, dt, d, ux, uy) {
   const p = player;
@@ -4494,7 +4624,7 @@ function drawHazards(c, ox, oy) {
 // 14. OGGETTI
 // ---------------------------------------------------------------------------
 const ITEM_TYPES = {
-  soy: { name: 'Salsa di Soia', ammo: 8 }, tuna: { name: 'Tonno XL', heal: 6 },
+  soy: { name: 'Salsa di Soia', ammo: 10 }, tuna: { name: 'Tonno XL', heal: 6 },
   ginger: { name: 'Zenzero', heal: 2 }, wasabi: { name: 'Wasabi' }, pistol: { name: 'Pistola alla Salsa di Soia' },
   chicco: { name: 'Chicco del Riso Supremo' }, razzo: { name: 'Razzo Rimbalzo' }, cuore: { name: 'Frammento del Cuore' },
 };
@@ -4522,7 +4652,7 @@ function pickupItem(it) {
   const p = player; let label = '';
   switch (it.type) {
     case 'soy':
-      p.ammo = Math.min(CFG.maxAmmo, p.ammo + ITEM_TYPES.soy.ammo); label = '+8 SALSA'; Sound.sfx('pickup'); break;
+      p.ammo = Math.min(CFG.maxAmmo, p.ammo + ITEM_TYPES.soy.ammo); label = '+' + ITEM_TYPES.soy.ammo + ' SALSA'; Sound.sfx('pickup'); break;
     case 'tuna':
       p.hp = Math.min(p.maxHp, p.hp + ITEM_TYPES.tuna.heal); label = 'TONNO XL!'; Sound.sfx('heal');
       spawnParticles(p.x, p.y - 6, { count: 16, colors: ['#e74c3c', '#f5b7b1', '#ffffff'], speed: 50, life: 0.7, size: 2, gravity: -40 });
@@ -4603,8 +4733,8 @@ function updateNPCs(dt) {
     if (n.support && n.talked && !player.dead) {
       const boss = game.enemies.find(e => e.boss && !e.dead && !e.dying && e.state !== 'sleep');
       n.throwT -= dt;
-      if (boss && n.throwT <= 0 && player.ammo < 8 && !game.items.some(it => it.type === 'soy')) {
-        n.throwT = 6;
+      if (boss && n.throwT <= 0 && player.ammo < 12 && !game.items.some(it => it.type === 'soy')) {
+        n.throwT = 4; // i boss ora resistono di più: le bottigliette arrivano più spesso
         let tx = player.x, ty = player.y;
         for (let k = 0; k < 8; k++) { const cx = player.x + rnd(-36, 36), cy = player.y + rnd(-28, 28); if (!solidAtPoint(cx, cy)) { tx = cx; ty = cy; break; } }
         throwItem('soy', n.x, n.y - 10, tx, ty);
@@ -4620,9 +4750,10 @@ function updateNPCs(dt) {
           addFloater(n.x, n.y - 24, 'RAZZO!', '#8fd3ff'); Sound.sfx('throw');
         }
       }
-      if (boss && !n.gaveGinger && player.hp <= 3) {
-        n.gaveGinger = true;
-        throwItem('ginger', n.x, n.y - 10, player.x + rnd(-20, 20), player.y + rnd(-16, 16));
+      n.healT = (n.healT || 0) - dt;
+      if (boss && n.healT <= 0 && player.hp <= 4 && !game.items.some(it => it.type === 'ginger' || it.type === 'tuna')) {
+        n.healT = 14; // nei duelli lunghi Onigiri aiuta più volte: Tonno XL se Giri è allo stremo
+        throwItem(player.hp <= 2 ? 'tuna' : 'ginger', n.x, n.y - 10, player.x + rnd(-20, 20), player.y + rnd(-16, 16));
         addFloater(n.x, n.y - 24, 'RESISTI!', '#f2b8c6'); Sound.sfx('throw');
       }
     }
@@ -4996,6 +5127,14 @@ function drawHuman(c, x, y, e, opt) {
   const open = 1 + Math.round(Math.abs(Math.sin(e.anim * 6)) * 1.5);
   fillR(c, x - 2, y - 13, 4, open, F('#8b1a1a')); fillR(c, x - 2, y - 13, 4, 1, F('#ffffff'));
   if (e.state === 'charge') { c.fillStyle = 'rgba(255,255,255,0.6)'; for (let i = 0; i < 3; i++) c.fillRect(Math.round(x - e.dirx * (8 + i * 5) - 3), Math.round(y - 12 + i * 4), 6, 1); }
+}
+// Disegna uno sprite ingrandito k volte nelle scene (gli umani sono giganti accanto a un sushi).
+// Il contorno resta spesso quanto quello di Giri e Onigiri, disegnati al doppio.
+function drawBig(c, fn, x, y, k, a, b) {
+  c.save(); c.translate(x, y);
+  if (FX.on) { c.scale(2, 2); const R = FX.begin(); R.scale(k / 2, k / 2); fn(R, 0, 0, a, b); FX.end(c, 0, 0, null); }
+  else { c.scale(k, k); fn(c, 0, 0, a, b); }
+  c.restore();
 }
 function drawTray(c, x, y, e) {
   if (FX.on && c !== FXR) { fxSelf(c, drawTray, x, y, e); return; }
@@ -5763,7 +5902,7 @@ function drawTitle(c) {
   if (sv) drawText(c, MAPS[sv.map].name.toUpperCase() + '   ' + fmtTime(sv.time || 0), VW / 2, 94, '#b8b8d8', 1, 'center');
   else drawText(c, Touch.enabled ? 'TOCCA PER INIZIARE' : 'SPAZIO / INVIO PER INIZIARE', VW / 2, 84, '#9a9ab8', 1, 'center');
   if (!Touch.enabled) drawText(c, 'FRECCE: SCEGLI   INVIO: CONFERMA', VW / 2, VH - 10, '#66668a', 1, 'center');
-  drawText(c, 'V2.0', VW - 4, VH - 10, '#66668a', 1, 'right');
+  drawText(c, 'V2.1', VW - 4, VH - 10, '#66668a', 1, 'right');
 }
 
 // Logo "RICE POWER": gradiente oro-rosso riga per riga, contorno scuro e ombra. Costruito una volta sola.
@@ -5968,7 +6107,7 @@ function drawNightScene(c, t, near) {
     c.fillStyle = '#9b6a3b'; c.fillRect(bx - 54, by + 1, 108, 2); c.fillStyle = '#f6f2e6'; c.fillRect(bx - 56, by + 5, 112, 1);
     c.fillStyle = '#5a3a1e'; c.fillRect(bx + 30, by - 50, 2, 50); c.fillStyle = '#d8d8e0'; c.fillRect(bx + 32, by - 48, 22, 30);
     const fisher = { flash: 0, anim: t, moving: false, facing: -1, state: 'idle', throwT: 0 };
-    drawHuman(c, bx + 36, by + 1, fisher, { skin: '#f1c27d', hair: '#555555', shirt: '#2f6fd6', pants: '#333333', hat: true });
+    drawBig(c, drawHuman, bx + 38, by + 2, 3, fisher, { skin: '#f1c27d', hair: '#555555', shirt: '#2f6fd6', pants: '#333333', hat: true });
     c.save(); c.translate(bx - 30, by + 2); c.scale(2, 2); drawGiri(c, 0, 0, { facing: { x: 0, y: -1 }, anim: t, moving: false, hasGun: true, noShadow: true, sweat: true }); c.restore();
     c.save(); c.translate(bx + 4, by + 2); c.scale(2, 2); drawOnigiri(c, 0, 0, { anim: t, talking: false, noShadow: true }); c.restore();
     return;
@@ -6086,10 +6225,10 @@ function drawSeaScene(c, t, near) {
   const by = 126 + Math.round(Math.sin(t * 2) * 2), bx = 192, tilt = Math.sin(t * 2 + 1) > 0 ? 1 : 0;
   c.fillStyle = '#7a4f28'; c.fillRect(bx - 56, by, 112, 14); c.fillRect(bx - 60, by + 2, 4, 8); c.fillRect(bx + 56, by + 2, 6, 8);
   c.fillStyle = '#9b6a3b'; c.fillRect(bx - 54, by + 1, 108, 2); c.fillStyle = '#f6f2e6'; c.fillRect(bx - 56, by + 5, 112, 1);
-  c.fillStyle = '#5a3a1e'; c.fillRect(bx + 30, by - 50, 2, 50); c.fillStyle = '#f6f2e6'; c.fillRect(bx + 32, by - 48, 22 + tilt * 2, 30); c.fillStyle = '#c0392b'; c.fillRect(bx + 32, by - 30, 22 + tilt * 2, 3);
+  c.fillStyle = '#5a3a1e'; c.fillRect(bx - 4, by - 58, 2, 58); c.fillStyle = '#f6f2e6'; c.fillRect(bx - 2, by - 56, 22 + tilt * 2, 32); c.fillStyle = '#c0392b'; c.fillRect(bx - 2, by - 36, 22 + tilt * 2, 3);
   const fisher = { flash: 0, anim: t, moving: false, facing: -1, state: 'idle', throwT: 0 };
-  drawHuman(c, bx + 36, by + 1, fisher, { skin: '#f1c27d', hair: '#555555', shirt: '#2f6fd6', pants: '#333333', hat: true });
-  c.fillStyle = '#5a3a1e'; c.fillRect(bx + 44, by - 24, 1, 24); c.fillStyle = '#dddddd'; c.fillRect(bx + 45, by - 24, 20, 1); c.fillRect(bx + 64, by - 24, 1, 36);
+  drawBig(c, drawHuman, bx + 38, by + 2, 3, fisher, { skin: '#f1c27d', hair: '#555555', shirt: '#2f6fd6', pants: '#333333', hat: true });
+  c.fillStyle = '#5a3a1e'; c.fillRect(bx + 57, by - 64, 2, 38); c.fillStyle = '#dddddd'; c.fillRect(bx + 59, by - 64, 22, 1); c.fillRect(bx + 80, by - 64, 1, 78);
   c.save(); c.translate(bx - 30, by + 2); c.scale(2, 2); drawGiri(c, 0, 0, { facing: { x: 1, y: 0 }, anim: t, moving: false, hasGun: !!(player && player.hasGun), noShadow: true, sweat: near }); c.restore();
   c.save(); c.translate(bx + 4, by + 2); c.scale(2, 2); drawOnigiri(c, 0, 0, { anim: t, talking: Math.sin(t * 1.3) > 0, noShadow: true }); c.restore();
   if (Math.sin(t * 1.3) > 0) drawText(c, '...', bx + 2, by - 40, '#ffffff', 1, 'center');
@@ -6247,7 +6386,7 @@ function updateCamera(dt, snap) {
   const map = game.map; if (!map) return;
   const mw = map.w * TILE, mh = map.h * TILE;
   let fx = player.x, fy = player.y;
-  const boss = activeBoss(), cam = game.cam;
+  const boss = game.trans ? null : activeBoss(), cam = game.cam;
   if (boss && boss.def.stationary) { fx = lerp(player.x, boss.x, 0.4); fy = lerp(player.y, boss.y, 0.4); }
   else if (boss) { fx = lerp(player.x, boss.x, 0.25); fy = lerp(player.y, boss.y, 0.25); }
   // anticipo: l'inquadratura si sposta un po' nella direzione in cui Giri sta correndo
@@ -6275,6 +6414,13 @@ function updateAmbient(dt) {
 function updatePlaying(dt) {
   if (Input.justPressed('pause') && !player.dead && !game.ending) { game.state = 'PAUSED'; game.pauseSel = 0; Sound.sfx('blip'); return; }
   if (game.hitStop > 0) { game.hitStop -= dt; return; } // micro pausa d'impatto
+  if (game.trans) { // trasformazione in corso: il mondo trattiene il fiato, si muovono solo luci e particelle
+    updateTransform(dt);
+    updateParticles(dt); updateFloaters(dt); updateToasts(dt); updateRings(dt);
+    if (game.banner) { game.banner.t -= dt; if (game.banner.t <= 0) game.banner = null; }
+    updateCamera(dt, false);
+    return;
+  }
   game.playTime += dt;
   if (game.objective.t > 0) game.objective.t -= dt;
   if (game.tutT > 0) {
@@ -6391,18 +6537,23 @@ function drawEntity(c, kind, o, oxi, oyi) {
       if (FX.on) { R = FX.begin(); drawPrisoner(R, o, 0, 0); FX.end(c, sx, sy, fxCache(o)); }
       else { c.translate(sx, sy); drawPrisoner(c, o, 0, 0); c.translate(-sx, -sy); }
       break;
-    case 3:
+    case 3: { // nemico: più grande di Giri (scala per tipo), ridotto a pixel interi anche nello stile classico
       sx = snapRS(o.x) - oxi; sy = snapRS(o.y + o.h / 2) - oyi;
-      if (FX.on) { R = FX.begin(); drawEnemy(R, o, 0, 0); FX.end(c, sx, sy, fxCache(o)); }
+      const k = o.sc || 1;
+      if (FX.on || k !== 1) { FX.plain = !FX.on; R = FX.begin(); if (k !== 1) R.scale(k, k); drawEnemy(R, o, 0, 0); FX.end(c, sx, sy, fxCache(o)); FX.plain = false; }
       else { c.translate(sx, sy); drawEnemy(c, o, 0, 0); c.translate(-sx, -sy); }
       break;
+    }
     case 4: {
       const p = o;
       if (p.dead) break;
-      if (game.state === 'PLAYING' && p.invuln > 0 && p.dashT <= 0 && Math.floor(p.invuln * 14) % 2 === 0) break;
+      const tr = game.trans;
+      if (!tr && game.state === 'PLAYING' && p.invuln > 0 && p.dashT <= 0 && Math.floor(p.invuln * 14) % 2 === 0) break;
       sx = snapRS(p.x) - oxi; sy = snapRS(p.y + p.h / 2) - oyi;
-      const g = GIRI_O; g.facing = p.facing; g.anim = p.anim; g.moving = p.moving; g.dash = p.dashT > 0; g.hurt = p.hurt > 0; g.hasGun = p.hasGun; g.recoil = p.recoil; g.supreme = p.supreme;
-      if (p.supreme) glow(c, sx, sy - 6, 16, '#ffd84a', 0.4 + 0.12 * Math.sin(p.anim * 6));
+      if (tr) sy -= transLift(tr);
+      const g = GIRI_O; g.facing = p.facing; g.anim = p.anim; g.moving = p.moving; g.dash = p.dashT > 0; g.hurt = p.hurt > 0; g.hasGun = p.hasGun; g.recoil = p.recoil; g.supreme = p.supreme || !!(tr && tr.flick);
+      const pw = tr ? transPower(tr) : (p.supreme ? 1 : 0); // l'aura del Riso Supremo
+      if (pw > 0) { glow(c, sx, sy - 6, 18, '#ffd84a', Math.min(1, 0.3 + pw * 0.25)); drawAura(c, sx, sy, pw, p.anim); }
       if (FX.on) { R = FX.begin(); drawGiri(R, 0, 0, g); FX.end(c, sx, sy, fxCache(p)); }
       else { c.translate(sx, sy); drawGiri(c, 0, 0, g); c.translate(-sx, -sy); }
       if (p.razzoT > 0) drawRazzoBarrier(c, oxi, oyi);
@@ -6511,7 +6662,7 @@ function drawWorld(c) {
     const e = L[i], m = e.boss ? 170 : 0;
     if (e.x < x0 - m || e.x > x1 + m || e.y < y0 - m || e.y > y1 + m) continue;
     const fl = isFlying(e);
-    if (fl && !e.dead) shadowBlob(c, snapRS(e.x) - oxi, snapRS(e.y + e.h / 2) - oyi, e.boss ? 14 : 4, e.boss ? 3 : 1); // ombra a terra dei volatili
+    if (fl && !e.dead) shadowBlob(c, snapRS(e.x) - oxi, snapRS(e.y + e.h / 2) - oyi, e.boss ? 14 : Math.round(4 * (e.sc || 1)), e.boss ? 3 : Math.round(e.sc || 1)); // ombra a terra dei volatili
     dlPush(3, e, e.y + e.h / 2 + (fl ? 1000 : 0));
   }
   dlPush(4, p, p.y + p.h / 2);
@@ -6535,12 +6686,14 @@ function drawWorld(c) {
     FX.outlCol = (k === 'soy' && !pr.supreme) ? '#f6e8c8' : null; // la goccia scura di soia ha un bordo chiaro: si vede su ogni sfondo
     FX.end(c, gx, gy, null); FX.outlCol = null;
   }
+  if (game.trans) drawTransform(c, oxi, oyi);
   drawParticles(c, oxi, oyi);
   drawRings(c, oxi, oyi);
   drawFloaters(c, oxi, oyi);
   c.restore();
   if (FX.on) c.drawImage(vignette(), 0, 0);
   if (p.hurt > 0.28 && !p.dead) { c.globalAlpha = (p.hurt - 0.28) * 1.5; c.fillStyle = '#ff2030'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; } // lampo rosso del colpo subito
+  if (game.trans && game.trans.flash > 0) { c.globalAlpha = Math.min(1, game.trans.flash); c.fillStyle = '#fffbe6'; c.fillRect(0, 0, VW, VH); c.globalAlpha = 1; } // lampo della trasformazione
 }
 
 function render() {
@@ -6664,7 +6817,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 }
 
 // Hook per debug/test (non influisce sul gioco)
-window.__RP = { View, FX, OPT, Perf, Store, Pad, resize, saveGame, loadSave, continueGame, openOptions, changeOption, solidTile, getRS: () => RS, game, Input, update, render, startStory, startGame, startRisaia, startVulcano, startInvasa, startFinale, loadMap, retry, MAPS, getPlayer: () => player, Dialogue, flags: () => flags, makeEnemy, damageEnemy, damagePlayer, spawnHazard, pickupItem, spawnItem, activateSupreme, STORY_INTRO, STORY_RISAIA, STORY_VULCANO, STORY_INVASA, STORY_FINALE };
+window.__RP = { killEnemy, shootSoy, ITEM_TYPES, ENEMY_TYPES, View, FX, OPT, Perf, Store, Pad, resize, saveGame, loadSave, continueGame, openOptions, changeOption, solidTile, getRS: () => RS, game, Input, update, render, startStory, startGame, startRisaia, startVulcano, startInvasa, startFinale, loadMap, retry, MAPS, getPlayer: () => player, Dialogue, flags: () => flags, makeEnemy, damageEnemy, damagePlayer, spawnHazard, pickupItem, spawnItem, activateSupreme, STORY_INTRO, STORY_RISAIA, STORY_VULCANO, STORY_INVASA, STORY_FINALE };
 </script>
 </body>
 </html>
