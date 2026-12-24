@@ -1,5 +1,30 @@
-# Rice Power: la leggenda del Riso Supremo
+# Rice Power
 
-**[Apri il sito](https://lucasalici.github.io/rice-power/)**
+### La leggenda del Riso Supremo
 
-Seguito: [Rice Power Survivors](https://github.com/lucasalici/rice-power-survivors).
+Un gioco per browser che porta in scena il Riso Supremo, con grafica pixel art e controlli pensati anche per i dispositivi touch.
+
+**[Gioca a Rice Power](https://lucasalici.github.io/rice-power/)**
+
+## Cosa fa
+
+- Porta l'azione su una schermata di gioco disegnata in pixel art.
+- Permette di giocare con i controlli touch su tablet e smartphone.
+- Include comandi per muoversi, attaccare, scattare, usare un'abilità e mettere in pausa.
+- Si presenta come applicazione web installabile, con manifest e service worker.
+
+## Com'è fatto
+
+Il gioco è realizzato in HTML, CSS e JavaScript. La scena viene disegnata su un canvas a risoluzione virtuale 384 × 216, poi ingrandita mantenendo i pixel nitidi. Gli effetti sonori e gli altri suoni sono gestiti nel browser.
+
+## La storia continua
+
+Il capitolo successivo è [Rice Power Survivors](https://github.com/lucasalici/rice-power-survivors).
+
+## La filosofia
+
+Ogni progetto parte da idee mie. Poi le porto a più AI per lo sviluppo delle applicazioni, mettendo a confronto approcci e soluzioni differenti.
+
+Le scelte editoriali e la direzione artistica restano mie. E anche il gusto nel realizzare qualcosa che, da solo, non sarei riuscito a fare.
+
+Le AI mi servono per provare, discutere e costruire.
