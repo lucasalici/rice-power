@@ -16,6 +16,23 @@ Giri è un nigiri con il salmone in cima, nato nel ristorante Karaguashi. È un 
 
 Per diventare forte, Giri deve trovare i chicchi di Riso Supremo in tre mondi: la città in fuga dal ristorante, la campagna di montagna con la risaia e l'isola con il vulcano. Poi torna in città, al ristorante, per affrontare lo chef che vuole rimetterlo nel piatto e riprendersi gli amici.
 
+## Nel gioco
+
+**Armi e potenziamenti**
+
+- Pistola alla Salsa di Soia, che si ricarica con le bottigliette di soia.
+- Wasabi: confonde i nemici per 15 secondi (3 sui boss).
+- Tonno XL: ridà vita.
+- Razzo Rimbalzo: una barriera che rimanda i colpi a chi li ha sparati.
+
+**Nemici**
+
+- Città: cittadini affamati.
+- Risaia di Montagna: cervi, lupi e orsi, fino al Grande Orso della Risaia.
+- Isola del Vulcano: calamari di fuoco, serpenti velenosi e polli mitraglieri, fino a Tako Inferno.
+- Città invasa: gli alieni, ghiotti di sushi, fino all'Imperatore Gnam-Zor.
+- Ristorante Karaguashi: lo Chef, nel duello finale.
+
 ## Cosa fa
 
 - Porta l'azione su una schermata di gioco disegnata in pixel art.
