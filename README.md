@@ -6,7 +6,15 @@
 
 Un gioco per browser che porta in scena il Riso Supremo, con grafica pixel art e controlli pensati anche per i dispositivi touch.
 
+Storia e personaggi nati con mio figlio, partendo da un'idea sviluppata su PICO-8.
+
 **[Gioca a Rice Power](https://lucasalici.github.io/rice-power/)**
+
+## La storia
+
+Giri è un nigiri con il salmone in cima, nato nel ristorante Karaguashi. È un sushi ribelle: è scappato dal piatto prima di essere servito ai clienti. Onigiri, suo amico e guida, gli racconta del cuore del sushi supremo.
+
+Per diventare forte, Giri deve trovare i chicchi di Riso Supremo in tre mondi: la città in fuga dal ristorante, la campagna di montagna con la risaia e l'isola con il vulcano. Poi torna in città, al ristorante, per affrontare lo chef che vuole rimetterlo nel piatto e riprendersi gli amici.
 
 ## Cosa fa
 
