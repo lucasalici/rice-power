@@ -1,3 +1,5 @@
+[![La schermata iniziale di Rice Power: un sushi davanti al ristorante Karaguashi, di notte](anteprima.png)](https://lucasalici.github.io/rice-power/)
+
 # Rice Power
 
 ### La leggenda del Riso Supremo
