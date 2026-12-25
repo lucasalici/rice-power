@@ -701,9 +701,35 @@ const Sound = {
       this.ready = true;
     } catch (e) { this.ready = false; }
   },
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
-  applyVolumes() { if (!this.sfxBus) return; this.sfxBus.gain.value = OPT.sfx / 5; this.musBus.gain.value = OPT.music / 5; },
-  toggleMute() { this.muted = !this.muted; if (this.master) this.master.gain.value = this.muted ? 0 : 0.55; },
+  resume() {
+    this.sessione();
+    // iOS riprende l'audio solo dopo un tocco; lo stato può essere anche 'interrupted' (chiamata, altra app)
+    if (this.ctx && this.ctx.state !== 'running') this.ctx.resume();
+    if (this.zitto && this.zitto.paused && this.udibile()) { const p = this.zitto.play(); if (p) p.catch(() => {}); }
+  },
+  udibile() { return !this.muted && OPT.music + OPT.sfx > 0; },
+  // Tasto silenzioso di iPhone/iPad: senza questo Safari ammutolisce tutta la Web Audio.
+  // Con il volume del gioco a zero si torna 'ambient', così non si ferma la musica di altre app.
+  sessione() {
+    try {
+      if (navigator.audioSession) { navigator.audioSession.type = this.udibile() ? 'playback' : 'ambient'; return; }
+      // iOS precedenti al 16.4: un <audio> di puro silenzio in ciclo (generato qui, nessun file)
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!ios) return;
+      if (!this.zitto) {
+        const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+        const scrivi = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+        scrivi(0, 'RIFF'); v.setUint32(4, 36 + n, true); scrivi(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+        v.setUint16(32, 1, true); v.setUint16(34, 8, true); scrivi(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+        this.zitto = new Audio('data:audio/wav;base64,' + btoa(String.fromCharCode.apply(null, b)));
+        this.zitto.loop = true; this.zitto.setAttribute('playsinline', '');
+      }
+      if (!this.udibile()) this.zitto.pause();
+    } catch (e) { /* non supportato */ }
+  },
+  applyVolumes() { if (!this.sfxBus) return; this.sfxBus.gain.value = OPT.sfx / 5; this.musBus.gain.value = OPT.music / 5; this.sessione(); },
+  toggleMute() { this.muted = !this.muted; if (this.master) this.master.gain.value = this.muted ? 0 : 0.55; this.resume(); },
   // Oscillatore con glissando f0 -> f1 e inviluppo esponenziale
   tone(type, f0, f1, dur, vol, delay = 0) {
     if (!this.ready || this.muted) return;
@@ -6667,7 +6693,7 @@ function drawTitle(c) {
   if (sv) drawText(c, MAPS[sv.map].name.toUpperCase() + '   ' + fmtTime(sv.time || 0), VW / 2, 94, '#b8b8d8', 1, 'center');
   else drawText(c, Touch.enabled ? 'TOCCA PER INIZIARE' : 'SPAZIO / INVIO PER INIZIARE', VW / 2, 84, '#9a9ab8', 1, 'center');
   if (!Touch.enabled) drawText(c, 'FRECCE: SCEGLI   INVIO: CONFERMA', VW / 2, VH - 10, '#66668a', 1, 'center');
-  drawText(c, 'V3.0', VW - 4, VH - 10, '#66668a', 1, 'right');
+  drawText(c, 'V3.1', VW - 4, VH - 10, '#66668a', 1, 'right');
 }
 
 // Logo "RICE POWER": gradiente oro-rosso riga per riga, contorno scuro e ombra. Costruito una volta sola.
@@ -7626,7 +7652,7 @@ document.addEventListener('visibilitychange', () => {
     if (game.state === 'PLAYING' && player && !player.dead && !game.ending) { game.state = 'PAUSED'; game.pauseSel = 0; }
     Input.down = {}; Input.joy.active = false;
   } else lastTime = performance.now();
-  try { if (Sound.ctx) { if (document.hidden) Sound.ctx.suspend(); else Sound.ctx.resume(); } } catch (e) { /* non supportato */ }
+  try { if (Sound.ctx) { if (document.hidden) { Sound.ctx.suspend(); if (Sound.zitto) Sound.zitto.pause(); } else Sound.resume(); } } catch (e) { /* non supportato */ }
 });
 
 function init() {
