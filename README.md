@@ -4,9 +4,9 @@
 
 ### La leggenda del Riso Supremo
 
-Un gioco per browser che porta in scena il Riso Supremo, con grafica pixel art e controlli pensati anche per i dispositivi touch.
+Un arcade in pixel art che si gioca dal browser, anche da tablet e smartphone con i comandi touch.
 
-Storia e personaggi nati con mio figlio, partendo da un'idea sviluppata su PICO-8.
+Storia e personaggi sono nati con mio figlio, da un'idea sviluppata su PICO-8.
 
 **[Gioca a Rice Power](https://lucasalici.github.io/rice-power/)**
 
@@ -33,16 +33,13 @@ Per diventare forte, Giri deve trovare i chicchi di Riso Supremo in tre mondi: l
 - Città invasa: gli alieni, ghiotti di sushi, fino all'Imperatore Gnam-Zor.
 - Ristorante Karaguashi: lo Chef, nel duello finale.
 
-## Cosa fa
+## Come si gioca
 
-- Porta l'azione su una schermata di gioco disegnata in pixel art.
-- Permette di giocare con i controlli touch su tablet e smartphone.
-- Include comandi per muoversi, attaccare, scattare, usare un'abilità e mettere in pausa.
-- Si presenta come applicazione web installabile, con manifest e service worker.
+Ci si muove, si attacca, si scatta, si usa un'abilità e si mette in pausa. Su tablet e smartphone ci sono i comandi touch. Dal browser si può installare come app.
 
 ## Com'è fatto
 
-Il gioco è realizzato in HTML, CSS e JavaScript. La scena viene disegnata su un canvas a risoluzione virtuale 384 × 216, poi ingrandita mantenendo i pixel nitidi. Gli effetti sonori e gli altri suoni sono gestiti nel browser.
+È scritto in HTML, CSS e JavaScript. La scena è disegnata su un canvas a risoluzione virtuale di 384 × 216 e ingrandita senza sfocare i pixel. Gli effetti sonori e gli altri suoni sono gestiti nel browser. L'installazione come app usa un manifest e un service worker.
 
 ## La storia continua
 
