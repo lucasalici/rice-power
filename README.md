@@ -10,6 +10,8 @@ Storia e personaggi sono nati con mio figlio, da un'idea sviluppata su PICO-8.
 
 **[Gioca a Rice Power](https://lucasalici.github.io/rice-power/)**
 
+Versione 0.90
+
 ## La storia
 
 Giri è un nigiri con il salmone in cima, nato nel ristorante Karaguashi. È un sushi ribelle: è scappato dal piatto prima di essere servito ai clienti. Onigiri, suo amico e guida, gli racconta del cuore del sushi supremo.
