@@ -7174,9 +7174,10 @@ const OPT_ROWS = [
   { id: 'assist', label: 'MIRA ASSISTITA', help: 'TENENDO PREMUTO ATTACCO GIRI MIRA DA SOLO AL NEMICO PIÙ VICINO' },
   { id: 'style', label: 'STILE GRAFICO', help: 'NELLE MAPPE CAMBIA DAL PROSSIMO INGRESSO. CLASSICO: LA GRAFICA DELLA VERSIONE 1.1' },
   { id: 'quality', label: 'FLUIDITÀ', help: 'AUTO SI ADATTA AL DISPOSITIVO. BASE È PENSATA PER QUELLI PIÙ LENTI' },
+  { id: 'zero', label: 'RICOMINCIA DA ZERO', help: 'CANCELLA L\'AVVENTURA SALVATA. LE OPZIONI RESTANO COME SONO' },
   { id: 'back', label: 'INDIETRO', help: '' },
 ];
-const OPT_X = 50, OPT_W = 284, OPT_Y = 42, OPT_H = 15;
+const OPT_X = 50, OPT_W = 284, OPT_Y = 42, OPT_H = 13;
 function optionValue(id) {
   switch (id) {
     case 'shake': return ['SPENTE', 'RIDOTTE', 'PIENE'][OPT.shake];
@@ -7191,6 +7192,11 @@ function optionValue(id) {
 function openOptions(back) { game.optBack = back; game.optSel = 0; game.state = 'OPTIONS'; Sound.sfx('blip'); }
 function closeOptions() { game.state = game.optBack; saveOptions(); Sound.sfx('blip'); }
 function changeOption(id, dir) {
+  if (id === 'zero') { // due tocchi: il secondo entro tre secondi cancella partita e traguardo, non le opzioni
+    if (dir < 0) return;
+    if (Date.now() < (game.zeroArm || 0)) { Store.del('save'); Store.del('done'); location.reload(); return; }
+    game.zeroArm = Date.now() + 3000; Sound.sfx('blip'); return;
+  }
   switch (id) {
     case 'music': OPT.music = (OPT.music + dir + 6) % 6; break;
     case 'sfx': OPT.sfx = (OPT.sfx + dir + 6) % 6; break;
@@ -7227,6 +7233,7 @@ function drawOptions(c) {
     const r = OPT_ROWS[i], y = OPT_Y + i * OPT_H, sel = i === game.optSel, col = sel ? '#ffe066' : '#e8e4d8';
     if (sel) { c.fillStyle = 'rgba(255,216,74,0.13)'; c.fillRect(OPT_X, y - 4, OPT_W, OPT_H - 2); c.fillStyle = '#ffd84a'; c.fillRect(OPT_X, y - 4, 2, OPT_H - 2); }
     if (r.id === 'back') { drawText(c, 'INDIETRO', VW / 2, y, col, 1, 'center'); continue; }
+    if (r.id === 'zero') { drawText(c, Date.now() < (game.zeroArm || 0) ? 'SICURO? CONFERMA' : r.label, OPT_X + 10, y, col); continue; }
     drawText(c, r.label, OPT_X + 10, y, col);
     const vx = OPT_X + OPT_W - 18;
     if (r.id === 'music' || r.id === 'sfx') {
