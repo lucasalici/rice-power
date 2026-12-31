@@ -7074,7 +7074,7 @@ function drawTitle(c) {
   c.drawImage(L.out, lx, ly);
   const sw = Math.floor(((t * 110) % 620) - 20);
   if (sw > 0 && sw < L.w - 8) { c.globalAlpha = 0.8; c.drawImage(L.white, sw, 0, 4, L.h, lx + sw, ly, 4, L.h); c.globalAlpha = 0.4; c.drawImage(L.white, sw + 4, 0, 3, L.h, lx + sw + 4, ly, 3, L.h); c.globalAlpha = 1; }
-  drawTextShadow(c, 'LA LEGGENDA DEL RISO SUPREMO', VW / 2, 43, '#ffd84a', '#3a1420', 1, 'center');
+  drawTextShadow(c, 'AVVENTURA - LA LEGGENDA DEL RISO SUPREMO', VW / 2, 43, '#ffd84a', '#3a1420', 1, 'center');
   // menu
   const items = titleItems();
   for (let i = 0; i < items.length; i++) { const it = items[i], sel = i === game.menuSel; drawButton(c, it.label, it.x, it.y, it.w, it.h, sel && Math.sin(t * 6) > -0.3, sel); }
@@ -7088,7 +7088,7 @@ function drawTitle(c) {
   else drawText(c, Touch.enabled ? 'TOCCA PER INIZIARE' : 'SPAZIO / INVIO PER INIZIARE', VW / 2, 84, '#9a9ab8', 1, 'center');
   if (!Touch.enabled) drawText(c, 'FRECCE: SCEGLI   INVIO: CONFERMA', VW / 2, VH - 10, '#66668a', 1, 'center');
   }
-  drawText(c, 'V4.1', VW - 4, VH - 10, '#66668a', 1, 'right');
+  drawText(c, 'V0.90', VW - 4, VH - 10, '#66668a', 1, 'right');
 }
 
 // Logo "RICE POWER": gradiente oro-rosso riga per riga, contorno scuro e ombra. Costruito una volta sola.
