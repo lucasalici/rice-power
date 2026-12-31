@@ -10,7 +10,7 @@ Storia e personaggi sono nati con mio figlio, da un'idea sviluppata su PICO-8.
 
 **[Gioca a Rice Power](https://lucasalici.github.io/rice-power/)**
 
-Versione 0.90
+Versione 0.91
 
 ## La storia
 
