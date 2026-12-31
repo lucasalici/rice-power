@@ -115,6 +115,8 @@
 <body>
 <div id="wrap"><canvas id="game" width="384" height="216"></canvas></div>
 
+<a id="firma" href="https://www.lucasalici.it/" style="position:fixed;z-index:6;left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));padding:8px 6px;font:700 12px ui-monospace,Menlo,monospace;color:#f0ece0;text-shadow:1px 1px 0 #000;text-underline-offset:2px" hidden>di Luca Salici</a>
+<script>for(const t of ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","click"])document.getElementById("firma").addEventListener(t,e=>e.stopPropagation());</script>
 <!-- Controlli touch: vengono mostrati automaticamente sui dispositivi touch -->
 <div id="touch" class="hidden">
   <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
@@ -7172,7 +7174,7 @@ const OPT_ROWS = [
   { id: 'sfx', label: 'EFFETTI', help: 'VOLUME DEGLI EFFETTI SONORI' },
   { id: 'shake', label: 'SCOSSE DELLO SCHERMO', help: 'QUANTO TREMA LO SCHERMO QUANDO GIRI VIENE COLPITO' },
   { id: 'assist', label: 'MIRA ASSISTITA', help: 'TENENDO PREMUTO ATTACCO GIRI MIRA DA SOLO AL NEMICO PIÙ VICINO' },
-  { id: 'style', label: 'STILE GRAFICO', help: 'NELLE MAPPE CAMBIA DAL PROSSIMO INGRESSO. CLASSICO: LA GRAFICA DELLA VERSIONE 1.1' },
+  { id: 'style', label: 'STILE GRAFICO', help: 'NELLE MAPPE CAMBIA DAL PROSSIMO INGRESSO. CLASSICO: LA PRIMA GRAFICA DEL GIOCO' },
   { id: 'quality', label: 'FLUIDITÀ', help: 'AUTO SI ADATTA AL DISPOSITIVO. BASE È PENSATA PER QUELLI PIÙ LENTI' },
   { id: 'zero', label: 'RICOMINCIA DA ZERO', help: 'CANCELLA L\'AVVENTURA SALVATA. LE OPZIONI RESTANO COME SONO' },
   { id: 'back', label: 'INDIETRO', help: '' },
@@ -8003,6 +8005,7 @@ function render() {
   ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
   const st = game.state === 'OPTIONS' ? game.optBack : game.state;
+  document.getElementById('firma').hidden = game.state !== 'TITLE';
   switch (st) {
     case 'TITLE': drawTitle(ctx); break;
     case 'STORY': case 'FADE_TO_GAME': drawStory(ctx); break;
